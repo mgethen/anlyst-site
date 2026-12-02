@@ -8,6 +8,7 @@ Built for M&A advisory boutiques and mid-market advisors first, then investment 
 - The Gate: nothing gets into a deal unverified, and nothing is assumed.
 - The Register: every figure, cited to its document and page.
 - Kickoff: what the room holds, and what it means, in a day.
+- The Bench: the checked facts worked into the firm's narrative position, accepted by a person before anything is written.
 - Memory: the deal remembers, so the firm does.
 - Who Knows Whom: the firm's relationship map.
 - Materials: decks and reports in the firm's templates, with review built in.
