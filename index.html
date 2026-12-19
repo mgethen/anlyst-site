@@ -442,28 +442,19 @@ footer .links{display:flex;flex-wrap:wrap;gap:18px}
 </footer>
 
 <script>
-// Forms. Two delivery routes, chosen by which ID is set below:
-//  1. FORMSPREE_ID set: each submission is emailed to the address registered with that Formspree form,
-//     with a subject line that says which form it came from. Set it up once at formspree.io, paste the form ID here.
-//  2. FORMSPREE_ID empty: submissions post to HubSpot's Forms API (portal 6334981) and land in the CRM instead.
-const FORMSPREE_ID = "xeaadjgw";
-const HS_PORTAL = "6334981";
-const HS_FORMS = { contact: "ff541b5c-515f-4d8e-95a8-8332db76f86a", whitepaper: "ff541b5c-515f-4d8e-95a8-8332db76f86a" };
+// Forms. Each submission goes to the Anlyst registrations sheet (a Google Apps Script web app), which also emails it.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwwJiuKnKtHyZ2QFztomWzRwIamWJyUu5vYofujOxZzJOBBy-gv4shv_90oN6Tqq0RTAg/exec";
 const WHITEPAPER_PDF = "whitepaper/Anlyst-Frontier-Cloud-AI-vs-Local-LLMs.pdf";
-const SUBJECT = { contact: "anlyst.co enquiry", whitepaper: "anlyst.co whitepaper download" };
-const hutk = () => (document.cookie.match(/(?:^|; )hubspotutk=([^;]+)/) || [])[1];
+const COLUMN = { firstname: "first_name", lastname: "last_name", company: "firm", message: "notes" };
 
 async function deliver(key, fd) {
-  const type = fd.get("_type");
-  if (type) fd.set("message", `[${type}] ${fd.get("message") || ""}`);
-  const entries = [...fd.entries()].filter(([n, v]) => v !== "" && !n.startsWith("_"));
-  if (FORMSPREE_ID) {
-    const body = Object.fromEntries(entries);
-    body._subject = SUBJECT[key]; body._replyto = fd.get("email"); body.form = key;
-    return fetch(`https://formspree.io/f/${FORMSPREE_ID}`, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) });
-  }
-  const body = { fields: entries.map(([name, value]) => ({ name, value })), context: { pageUri: location.href, pageName: document.title, hutk: hutk() } };
-  return fetch(`https://api.hsforms.com/submissions/v3/integration/submit/${HS_PORTAL}/${HS_FORMS[key]}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const body = {};
+  for (const [n, v] of fd.entries()) { if (v !== "" && !n.startsWith("_")) body[COLUMN[n] || n] = v; }
+  body.type = key === "whitepaper" ? "Whitepaper download" : "Enquiry: " + (fd.get("_type") || "website");
+  body.submitted = new Date().toISOString(); body.page = location.href;
+  const r = await fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  return { ok: j.result === "ok", text: async () => j.result };
 }
 
 // Email links: the address is assembled on click and never written into the page source.
