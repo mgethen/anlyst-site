@@ -2,7 +2,7 @@
 
 > Anlyst is the intelligence and memory layer for M&A and investment deal work. It reads every deal document once, keeps the verified facts with their sources, and builds every work product from them. In market sooner. Closed sooner.
 
-Built for M&A advisory boutiques and mid-market advisors first, then investment funds and corporate development teams. Made by Anlyst Global Intelligence Pte Ltd, Singapore.
+Built for M&A advisory boutiques and mid-market advisors first, then investment funds and corporate development teams. Made by Anlyst Pte Ltd, Singapore.
 
 ## Named features
 - The Gate: nothing gets into a deal unverified, and nothing is assumed.
